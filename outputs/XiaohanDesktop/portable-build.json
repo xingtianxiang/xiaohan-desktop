@@ -1,8 +1,8 @@
 {
-  "version": "1.4.0",
-  "archive": "xiaohan-windows64-1.4.0.zip",
-  "bytes": 45928285,
-  "sha256": "a4515a97e4184677b313350376e76fcece7f3e91489e59e028c7ea2f867aa130",
+  "version": "1.4.1",
+  "archive": "xiaohan-windows64-1.4.1.zip",
+  "bytes": 45928734,
+  "sha256": "e0e31d97b5700be937c5251116a87cf9a1c71d589ef810888dcfaf0e29f2ed02",
   "python": "3.11.5 (tags/v3.11.5:cce6ba9, Aug 24 2023, 14:38:34) [MSC v.1936 64 bit (AMD64)]",
   "PyInstaller": "6.22.0",
   "Pillow": "10.4.0",
@@ -49,7 +49,7 @@
     "features/outdoor/__init__.py": "e5a60345148ddaf53191378abc5f8699ae4ba24b1b88bb58a728e2e5b54213ed",
     "features/outdoor/outdoor.py": "0285339fa38ce9ba40e271a0ecabae03df31d85fc7f2e387c7acf8e82a632f80",
     "features/outdoor/paw_motion.py": "4202b1796dbeea42ee63dd706cfc9391184a277575986095ce8db2273f0a899c",
-    "features/outdoor/scene.py": "85af6bd4fc2b9f8b8d3f720eb0cf5666b8e6bed71e223913e9e6ec07d01420bc",
+    "features/outdoor/scene.py": "189767bf54beca723f8dfb8628a06fe785afb15dbac7e733149a352c67aac57f",
     "features/outdoor/trip_view.py": "b28c3cafda70097e3280d2ec2a69997e725401ac312e8532b6818ab59abdd4ac",
     "features/sound.py": "08e4eb2accfa96e74ee7ef886160c8bbdecc0875e15a0851b5a9ac2b4867a23c",
     "features/tug/__init__.py": "80e5accb669472ac32a10113bb419517b7f6c08e24186d249382ff5a90df0b28",
@@ -62,8 +62,8 @@
     "features/typing/keyboard_activity.py": "2533ea74171536e6ff9316c68fafa50c9b88d02904d95249d3b7d5fb6409796e",
     "features/typing/mac_activity.py": "9279ece853ba34e818fbb65670949a2354528349c57470c4068083e308b4e56d",
     "features/typing/typing_keys.py": "c5efc17f11fd528f775b77c4c658b3a1fc969f94bc0ac7cfdadcc8e9674dc643",
-    "features/updater.py": "e252de411e4bab6477dd46a3b399e1c4f7914531d352d37c151d367768e1d75a",
-    "features/updates.py": "c9c6e15c571e1bcd5877f92329f8f627969a987bf2ca82a4d1ff7c943e5fed31",
+    "features/updater.py": "cbc77e737df6c8d2dfeed5e23eb7737e9cf7293f42f4dc9f76591cac696350f1",
+    "features/updates.py": "d6752082f6ad24ea9e6d9c982b7b881446fd539b7382c08696f7347528dd16da",
     "features/work_break.py": "e506b81eae04ed785e06e14092dc301ba229661dde9a5d5e22f14f520674e103",
     "shell/__init__.py": "aff430c5a0a92d807c757239d198c0892fec1450b6d0702a61d852ca90d2c744",
     "shell/card_ui.py": "a0dab5df044029fca5a0b9aef645119c0f3c45ac839664e9c0b1c605ebbf170f",
@@ -75,7 +75,7 @@
     "shell/pet_window.py": "7ef4a8c745cd71acbe950a8c5e795e4d5cc181917553b761b4ac745e790b618c",
     "shell/pointer_layer.py": "f220d957b8d41b5ad9e7f71163ef7dbb45a07665f7eaecc00af4f6b325813ea6",
     "shell/system_cursors.py": "463826e69be6f0966d174eb7840465eb34189585c9457bf421244bc85a74228d",
-    "version.py": "ce8919f03b12c4269222a04bed8f7df318354c826acba25a476b7bf6da813a20"
+    "version.py": "d691a6b2abe8b3475b2fd6629012abf1f9cadad1f66c0c36b993ecf93bdb8d15"
   },
   "files": 1281,
   "includes_user_save": false

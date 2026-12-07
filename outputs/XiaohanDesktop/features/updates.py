@@ -15,7 +15,7 @@ class UpdateFeature:
         # Only the portable Windows build replaces its own files; source runs and Mac builds never update.
         self.supported = os.name == 'nt' and getattr(sys, 'frozen', False)
         self.install_dir = Path(sys.executable).resolve().parent
-        self.source = manifest or updater.MANIFEST_URL
+        self.source = manifest
         self.allow_file = manifest is not None
         self.offer = self.check_job = self.install_job = None
         self.status = '还没有检查'

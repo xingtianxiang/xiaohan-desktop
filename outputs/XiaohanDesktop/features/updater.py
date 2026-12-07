@@ -1,10 +1,11 @@
-"""Portable Windows updates from GitHub Releases. The data folder is never read or replaced.
+"""Portable Windows updates from Shanghai COS and GitHub Releases. The data folder is never read or replaced.
 
 Flow: fetch latest.json -> download the zip and check its size and SHA-256 -> extract into
 <install>/.update/<version> -> the new build's exe waits for the old process to exit, moves
 the old program files to .update/previous, copies the new ones in and starts the pet again.
 """
 import hashlib
+from http.client import HTTPException
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -20,7 +21,11 @@ import zipfile
 
 from version import VERSION, RELEASE_REPO
 
-MANIFEST_URL = f'https://github.com/{RELEASE_REPO}/releases/latest/download/latest.json'
+SHANGHAI_BASE = 'https://xiaohan-desktop-updates-sh-1305788729.cos.ap-shanghai.myqcloud.com'
+MANIFEST_URLS = (
+    f'{SHANGHAI_BASE}/latest.json',
+    f'https://github.com/{RELEASE_REPO}/releases/latest/download/latest.json',
+)
 PACKAGE_ROOT = '小汉'
 EXE_NAME = '小汉.exe'
 UPDATE_DIR = '.update'
@@ -52,7 +57,11 @@ def is_newer(version, current=VERSION):
 
 
 def _check_url(url, schemes):
-    if not isinstance(url, str) or urllib.parse.urlsplit(url).scheme not in schemes:
+    try:
+        scheme = urllib.parse.urlsplit(url).scheme if isinstance(url, str) else None
+    except ValueError as exc:
+        raise UpdateError('更新地址不安全') from exc
+    if scheme not in schemes:
         raise UpdateError('更新地址不安全')
 
 
@@ -81,12 +90,24 @@ def validate_manifest(data, allow_file=False):
     return data
 
 
-def fetch_manifest(url=MANIFEST_URL, allow_file=False):
+def fetch_manifest(url=None, allow_file=False):
+    if url is not None:
+        return _read_manifest(url, allow_file)
+    failures = []
+    for source in MANIFEST_URLS:
+        try:
+            return _read_manifest(source, False)
+        except UpdateError as exc:
+            failures.append(f'{urllib.parse.urlsplit(source).hostname}：{exc}')
+    raise UpdateError('；'.join(failures))
+
+
+def _read_manifest(url, allow_file):
     _check_url(url, {'https', 'file'} if allow_file else {'https'})
     try:
         with urllib.request.urlopen(url, timeout=NETWORK_TIMEOUT) as response:
             body = response.read(MANIFEST_LIMIT + 1)
-    except OSError as exc:
+    except (OSError, HTTPException) as exc:
         raise UpdateError(f'连不上更新服务器：{exc}') from exc
     if len(body) > MANIFEST_LIMIT:
         raise UpdateError('更新信息过大')
@@ -116,7 +137,7 @@ def download(package, target, progress=lambda fraction: None):
             if received != total or digest.hexdigest() != package['sha256']:
                 raise UpdateError('下载的安装包校验不通过')
             return target
-        except (OSError, UpdateError) as exc:
+        except (OSError, HTTPException, UpdateError) as exc:
             failures.append(str(exc))
     raise UpdateError('下载失败：' + '；'.join(failures))
 

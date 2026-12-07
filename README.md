@@ -1,6 +1,8 @@
 # 小汉桌面宠物
 
-## Windows 1.4.0
+## Windows 1.4.1
+
+Windows 桌宠检查更新和下载更新包时优先连接腾讯云上海。上海无法连接或更新清单无效时，会自动尝试 GitHub。1.4.0 及更早的便携版仍通过原入口发现这次更新，升级后生效。
 
 单击桌宠头像，可以在汉堡、图图、小黑和小白之间切换。四位伙伴共有十二种交接动作，各自记住照顾状态。三只猫可以陪你打字，也会回应摸摸。
 
@@ -8,7 +10,7 @@
 
 本次更新适用于 Windows 64 位桌宠。1.3.0 便携版可以从「更多 → 更新」升级并沿用存档。
 
-[下载 Windows 桌宠](https://github.com/xingtianxiang/xiaohan-desktop/releases/tag/v1.4.0)
+[下载 Windows 桌宠](https://github.com/xingtianxiang/xiaohan-desktop/releases/tag/v1.4.1)
 
 ## Mac 分享版
 
@@ -33,5 +35,5 @@
 - `outputs/XiaohanDesktop`：Windows 和 Mac 共用的源码、运行素材与测试，玩法和验证说明见该目录的 README。
 - `work/`：素材导出、便携打包、Mac 源码导出和窗口检查脚本。
 - `source.zip` 与 `mac-fixes.patch`：2026-11-16 Mac 构建所用的源码快照。`.github/workflows/macos.yml` 仍从它构建，尚不包含之后加入的拔河连击、跳舞、退出告别和存档修复。
-- Windows 便携版从 1.1.0 起通过本仓库的 Releases 发布。已安装的 1.1.0 及以后版本会读取最新 Release 里的 `latest.json`，在“更多”里提示更新；发布步骤见 `outputs/XiaohanDesktop/README.md` 的“版本与远程更新”。
+- Windows 便携版从 1.1.0 起通过本仓库的 Releases 发布。1.4.1 起优先读取上海 COS 的更新清单，失败时和旧版一样读取最新 Release 里的 `latest.json`，在“更多”里提示更新；发布步骤见 `outputs/XiaohanDesktop/README.md` 的“版本与远程更新”。
 - 个人存档、原始照片、预览视频、分享包和验证截图只保留在本地，规则见 `.gitignore`。

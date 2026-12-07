@@ -1,4 +1,6 @@
 import hashlib
+from http.client import IncompleteRead
+import io
 import json
 import os
 from pathlib import Path
@@ -56,6 +58,25 @@ class VersionAndManifestTests(unittest.TestCase):
         for manifest in broken:
             with self.subTest(manifest=manifest), self.assertRaises(updater.UpdateError):
                 updater.validate_manifest(manifest)
+
+    def test_public_manifest_tries_shanghai_then_github(self):
+        primary, backup = updater.MANIFEST_URLS
+        self.assertIn('.cos.ap-shanghai.', primary)
+        self.assertTrue(backup.startswith('https://github.com/'))
+        body = json.dumps({'version': '1.4.1', 'windows': {
+            'urls': ['https://example.com/update.zip'], 'bytes': 1, 'sha256': 'a'*64}}).encode()
+        for first in (None, TimeoutError(), IncompleteRead(b''), io.BytesIO(b'{}')):
+            with self.subTest(first=first):
+                replies = [io.BytesIO(body)] if first is None else [first, io.BytesIO(body)]
+                with patch.object(updater.urllib.request, 'urlopen', side_effect=replies) as opened:
+                    self.assertEqual(updater.fetch_manifest()['version'], '1.4.1')
+                    self.assertEqual([call.args[0] for call in opened.call_args_list],
+                                     [primary] if first is None else [primary, backup])
+        with patch.object(updater.urllib.request, 'urlopen', side_effect=TimeoutError()):
+            with self.assertRaises(updater.UpdateError) as failure:
+                updater.fetch_manifest()
+            for source in (primary, backup):
+                self.assertIn(updater.urllib.parse.urlsplit(source).hostname, str(failure.exception))
 
     def test_local_files_only_allowed_through_test_hook(self):
         with tempfile.TemporaryDirectory() as folder:
