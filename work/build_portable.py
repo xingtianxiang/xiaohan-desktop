@@ -17,6 +17,14 @@ NAME='小汉'
 DIST=BUILD/'dist'/NAME
 # ASCII asset name: GitHub release download URLs are built from it.
 ARCHIVE=ROOT/'outputs/releases'/VERSION/f'xiaohan-windows64-{VERSION}.zip'
+# Source that goes into the bundle; tests, saves and caches stay out.
+SOURCE_SKIP={'tests','data','__pycache__'}
+
+
+def source_hashes(app=APP):
+    """SHA-256 of every program source file, keyed by its path below the app folder."""
+    files=sorted(p for p in app.rglob('*.py') if not SOURCE_SKIP & set(p.relative_to(app).parts[:-1]))
+    return {p.relative_to(app).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 
 
 def main():
@@ -24,8 +32,13 @@ def main():
         raise SystemExit('Output already exists; retain/review the previous release before rebuilding.')
     BUILD.mkdir(parents=True,exist_ok=True)
     assets=[(str(p),'assets') for p in sorted((APP/'assets').glob('*.png'))]
+    assets.extend((str(p),'assets/cursors') for p in sorted((APP/'assets/cursors').glob('*.cur')))
     for name in ('fetch-anchors.json','typing-keyboards.json','dance_stage.webp','dance_stage.wav'):
         assets.append((str(APP/'assets'/name),'assets'))
+    assets+=[(str(p),'content') for p in sorted((APP/'content').glob('*.json'))]
+    # Painted menu icons in assets/ subfolders (ui/tools, ui/jobs), see docs/jimeng-art-brief.md.
+    assets+=[(str(p),p.parent.relative_to(APP).as_posix()) for p in sorted((APP/'assets').glob('*/**/*.png'))]
+    assets.append((str(APP/'assets/xiaohan.ico'),'assets'))
     spec=BUILD/'xiaohan.spec'
     spec.write_text(
         f'a=Analysis([{str(APP/"app.py")!r}],pathex=[{str(APP)!r}],datas={assets!r},hiddenimports=[],excludes=[])\n'
@@ -51,8 +64,11 @@ def main():
 2. 打开“小汉”文件夹，双击“小汉.exe”，就能开始陪伴。
    无需安装 Python，无需管理员权限；请勿直接在压缩包中运行。
 
-鼠标移到小汉身上，会出现九宫格按钮：
-喂食、喝水、上厕所、摸摸、小游戏、出游、换装、睡觉、更多。
+单击桌宠后，点头像在汉堡、图图、小黑和小白之间换伙伴。菜单可直接使用以下动作：
+喂食、喝水、上厕所、摸摸、小游戏、出游、换装、睡觉、打工、更多。
+喂食会让伙伴在桌面上吃饭。
+骨头币靠打工和小游戏赚，打工只在你用电脑时计时。
+「更多 → 设置」可开启全桌面的汉堡指针，选择 32、48、64 px；关闭开关或退出小汉后恢复原方案。
 按住小汉可以拖动；右键也能打开更多。退出在“更多”最下方。
 鼠标在小汉头上移动或在身上来回轻划就是摸摸，她会耳朵后贴、摇尾巴；
 鼠标放在她头上时头会跟着动，靠近时她会看向鼠标，可在设置里关闭。
@@ -62,8 +78,8 @@ def main():
 打字时她会坐在小键盘后一起敲键，你按的键会变成键帽从键盘上冒出来（设置里可关），火光随速度变大变小，鼠标不会点燃火光。
 出游可选公园或雪地；扔球时按住鼠标蓄力、松手抛出。
 
-成长：有效陪伴 20 / 40 小时且亲密度达到 20 / 55 后解锁少年 / 成年。
-解锁后在“更多”自由选择大中小；进度条显示还差多久。
+成长：有效陪伴达到 20 小时且亲密度达到 20 后可解锁大体型。
+解锁后在“更多”选择已解锁的体型；进度条显示还差多久。
 连续工作 60 分钟会提醒休息 10 分钟，可在更多中关闭。
 肚子饿、口渴、疲劳会显示对应状态；上厕所约 2 小时提醒，3 小时很急。
 关闭程序或暂停期间不会继续累积如厕需求。
@@ -91,7 +107,7 @@ def main():
         'sha256':hashlib.sha256(ARCHIVE.read_bytes()).hexdigest(),
         'python':sys.version,'PyInstaller':importlib.metadata.version('PyInstaller'),
         'Pillow':importlib.metadata.version('Pillow'),
-        'source_sha256':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in APP.glob('*.py')},
+        'source_sha256':source_hashes(),
         'files':len([p for p in members if p.is_file()]),'includes_user_save':False,
     }
     (ROOT/'outputs/XiaohanDesktop/portable-build.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')

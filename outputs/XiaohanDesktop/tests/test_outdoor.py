@@ -1,8 +1,8 @@
 from pathlib import Path
 import unittest
 from PIL import Image, ImageChops
-from animation import FRAME_COUNTS, frame_names
-from outdoor import OutdoorRenderer
+from core.graph import AGE_SCALE, GRAPHS
+from features.outdoor.outdoor import OutdoorRenderer
 
 ASSETS=Path(__file__).resolve().parents[1]/'assets'
 
@@ -39,10 +39,10 @@ class OutdoorTests(unittest.TestCase):
     def test_all_ages_outfits_and_motions_fit_both_scenes(self):
         for scene in ('park','snow'):
             for outfit in ('blue','red','yellow'):
-                for stage in range(3):
-                    size=round(174*(.70,.88,1)[stage])
-                    for motion in FRAME_COUNTS:
-                        for name in frame_names(outfit,stage,motion):
+                for stage in range(len(AGE_SCALE)):
+                    size=round(174*AGE_SCALE[stage])
+                    for motion in GRAPHS.motions:
+                        for name in GRAPHS.frames(outfit,stage,motion):
                             for flip,x in ((False,118),(True,302)):
                                 frame=self.renderer.compose(scene,name,size,x,246,flip)
                                 diff=ImageChops.difference(frame,self.renderer.backgrounds[scene].convert('RGB'))

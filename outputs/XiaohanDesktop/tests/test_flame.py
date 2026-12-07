@@ -1,8 +1,8 @@
 from pathlib import Path
 import unittest
 from PIL import Image
-from flame import TypingFlame
-from keyboard_activity import KeyboardActivity
+from features.typing.flame import TypingFlame
+from features.typing.keyboard_activity import KeyboardActivity
 
 ASSETS=Path(__file__).resolve().parents[1]/'assets'
 

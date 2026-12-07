@@ -7,9 +7,12 @@ from unittest import mock
 
 from PIL import Image
 
-import dance
-from dance import FPS, STAGE_SIZE, DanceVideo, start_sound
-from model import DANCE_SECONDS
+from features.dance import dance
+from features.dance.dance import FPS, STAGE_SIZE, DanceVideo, start_sound
+from core.rules import ACTIONS
+
+# The dance activity lasts exactly as long as the Jimeng clip.
+DANCE_SECONDS = ACTIONS['dance']['duration']
 
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
 COLOURS = ((255, 0, 255), (20, 40, 60), (200, 10, 90))
@@ -35,8 +38,8 @@ class DanceVideoTests(unittest.TestCase):
     def tearDown(self):
         self.folder.cleanup()
 
-    def video(self, keyed=False):
-        video = DanceVideo(self.clip, Path(self.folder.name) / 'sound.wav', keyed=keyed)
+    def video(self):
+        video = DanceVideo(self.clip, Path(self.folder.name) / 'sound.wav')
         self.addCleanup(lambda: video.clip and video.clip.close())
         return video
 
@@ -54,9 +57,9 @@ class DanceVideoTests(unittest.TestCase):
         self.assertEqual(frame.getpixel((STAGE_SIZE[0] - 1, STAGE_SIZE[1] - 1))[3], 0)
         self.assertEqual(frame.getpixel((STAGE_SIZE[0] // 2, 0))[3], 255)
 
-    def test_keyed_frames_never_contain_the_transparent_colour(self):
+    def test_frames_keep_pure_magenta(self):
+        # The window no longer keys out a colour, so the stage's pink neon is shown as painted.
         self.assertEqual(self.video().frame(0).getpixel((100, 100)), (255, 0, 255, 255))
-        self.assertEqual(self.video(keyed=True).frame(0).getpixel((100, 100)), (254, 0, 255, 255))
 
     def test_play_restarts_and_stop_silences_the_soundtrack(self):
         stops = []

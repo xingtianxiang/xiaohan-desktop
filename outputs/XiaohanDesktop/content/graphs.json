@@ -1,0 +1,14 @@
+{
+  "idle": {"normal": {"single": {"frames": ["{o}_{a}"]}}},
+  "shy": {"normal": {"single": {"frames": ["{o}_shy"]}}},
+  "eat": {"normal": {"loop": {"frames": ["{p}_eat0", "{p}_eat1"], "fps": 2}}},
+  "drink": {"normal": {"loop": {"frames": ["{p}_drink0", "{p}_drink1"], "fps": 2}}},
+  "sleep": {"normal": {"loop": {"frames": ["{p}_sleep0", "{p}_sleep1"], "fps": 1}}},
+  "play": {"normal": {"loop": {"frames": ["{p}_play0", "{p}_play1"], "fps": 3}}},
+  "type": {"normal": {"loop": {"frames": ["{p}_type0", "{p}_type1", "{p}_type2", "{p}_type3"], "fps": 9}}},
+  "walk": {"normal": {"loop": {"frames": ["{p}_walk0", "{p}_walk1", "{p}_walk2", "{p}_walk3"], "fps": 7, "by_stage": {"1": {"frames": ["{p}_walk0", "{p}_walk1", "{p}_walk2", "{p}_walk3", "{p}_walk4", "{p}_walk5"]}}}}},
+  "hungry": {"normal": {"loop": {"frames": ["{p}_hungry0", "{p}_hungry1"], "ms": [3500, 500]}}},
+  "thirsty": {"normal": {"loop": {"frames": ["{p}_thirsty0", "{p}_thirsty1"], "fps": 1}}},
+  "tired": {"normal": {"loop": {"frames": ["{p}_tired0", "{p}_tired1"], "ms": [3500, 500]}}},
+  "potty": {"normal": {"loop": {"frames": ["{p}_potty0", "{p}_potty1"], "fps": 2}}}
+}

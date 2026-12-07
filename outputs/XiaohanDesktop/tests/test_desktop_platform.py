@@ -3,9 +3,9 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
-from desktop_platform import default_data_path, screen_bounds, MacInstanceLock
-from keyboard_activity import KeyboardActivity
-from mac_activity import counter_delta
+from shell.desktop_platform import default_data_path, screen_bounds, MacInstanceLock
+from features.typing.keyboard_activity import KeyboardActivity
+from features.typing.mac_activity import counter_delta
 
 
 class PlatformTests(unittest.TestCase):

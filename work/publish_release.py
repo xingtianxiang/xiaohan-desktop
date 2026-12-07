@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / 'outputs/XiaohanDesktop'
 sys.path.insert(0, str(APP))
 from version import VERSION, RELEASE_REPO  # noqa: E402
-import updater  # noqa: E402
+from features import updater  # noqa: E402
+from build_portable import source_hashes  # noqa: E402
 
 
 def run(*args, check=True):
@@ -42,8 +43,7 @@ def main():
     # The release tag must point at pushed source identical to what was packaged.
     if run('git', 'status', '--porcelain', '--', str(APP)).stdout.strip():
         raise SystemExit('outputs/XiaohanDesktop 还有未提交的改动')
-    current = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in APP.glob('*.py')}
-    if current != build['source_sha256']:
+    if source_hashes() != build['source_sha256']:
         raise SystemExit('安装包不是用当前源码构建的，请重新打包')
     commit = run('git', 'rev-parse', 'HEAD').stdout.strip()
     run('git', 'fetch', 'origin')

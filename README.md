@@ -1,4 +1,17 @@
-# 小汉桌面宠物 · Mac 分享版
+# 小汉桌面宠物
+
+## Windows 1.4.0
+
+单击桌宠头像，可以在汉堡、图图、小黑和小白之间切换。四位伙伴共有十二种交接动作，各自记住照顾状态。三只猫可以陪你打字，也会回应摸摸。
+
+在「更多 → 设置」开启「汉堡指针 · 整个桌面」，可选 32、48、64 px，大小立即生效。关闭开关或退出小汉，Windows 会恢复原来的指针方案。
+
+本次更新适用于 Windows 64 位桌宠。1.3.0 便携版可以从「更多 → 更新」升级并沿用存档。
+
+[下载 Windows 桌宠](https://github.com/xingtianxiang/xiaohan-desktop/releases/tag/v1.4.0)
+
+## Mac 分享版
+
 
 2026-11-16 扔球更新调整了追球步频、弧线转身与叼球跑姿的衔接。M 系列及 Intel 版本已构建，适用 macOS 15 或更新系统。下载对应 [Actions 构建产物](https://github.com/xingtianxiang/xiaohan-desktop/actions/runs/43794365570)，其中内层 `小汉-macOS-arm64.zip` 或 `小汉-macOS-x86_64.zip` 为分享包。完整解压，将小汉.app 拖入应用程序，无需安装 Python。
 

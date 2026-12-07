@@ -2,10 +2,10 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from fetch_game import fetch_frame, ThrowCharge, throw_point, walk_position
-from animation import FETCH_POSES, fetch_asset
-from model import PetState
-from work_break import WorkBreak, WORK_SECONDS, BREAK_SECONDS
+from features.fetch.fetch_game import fetch_frame, ThrowCharge, throw_point, walk_position
+from core.graph import FETCH_POSES, fetch_asset
+from core.state import BIG, PetState
+from features.work_break import WorkBreak, WORK_SECONDS, BREAK_SECONDS
 
 
 class FetchTests(unittest.TestCase):
@@ -13,7 +13,7 @@ class FetchTests(unittest.TestCase):
     def setUpClass(cls):
         cls.metadata=json.loads((Path(__file__).resolve().parents[1]/'assets/fetch-anchors.json').read_text(encoding='utf-8'))
 
-    def anchors(self,stage=2,outfit='blue'):
+    def anchors(self,stage=BIG,outfit='blue'):
         return {pose:self.metadata[fetch_asset(outfit,stage,pose)] for pose in FETCH_POSES}
 
     def test_distance_changes_ground_and_scale(self):
@@ -25,7 +25,7 @@ class FetchTests(unittest.TestCase):
 
     def test_returns_to_foreground_for_every_age_and_distance(self):
         for power in (0,.13,.39,.71,1.):
-            for stage,size in enumerate((122,153,174)):
+            for stage,size in enumerate((122,174)):
                 start=fetch_frame(0,power,size,self.anchors(stage));end=fetch_frame(1,power,size,self.anchors(stage))
                 self.assertEqual(start.x,end.x)
                 self.assertEqual(start.ground,end.ground)
@@ -62,7 +62,7 @@ class FetchTests(unittest.TestCase):
 
     def test_ball_stays_continuous_during_pickup_turn_and_release(self):
         for outfit in ('blue','red','yellow'):
-            for stage,size in enumerate((122,153,174)):
+            for stage,size in enumerate((122,174)):
                 for boundary in (.44,.46,.50,.53,.55,.57,.59,.61,.63,.90,.94,.97):
                     before=fetch_frame(boundary-1e-5,.7,size,self.anchors(stage,outfit))
                     after=fetch_frame(boundary+1e-5,.7,size,self.anchors(stage,outfit))
@@ -77,8 +77,8 @@ class FetchTests(unittest.TestCase):
             self.assertNotEqual(frames[1].flip,frames[-1].flip)
 
     def test_ball_waits_for_muzzle_then_lifts_with_head(self):
-        from animation import HEAD_FRAMES
-        for stage,size in enumerate((122,153,174)):
+        from features.fetch.fetch_game import HEAD_FRAMES
+        for stage,size in enumerate((122,174)):
             for outfit in ('blue','red','yellow'):
                 for power in (0.,.6,1.):
                     for clock in (0,8):
@@ -114,7 +114,7 @@ class FetchTests(unittest.TestCase):
 
     def test_carried_ball_follows_one_point_between_running_drawings(self):
         for outfit in ('blue','red','yellow'):
-            for stage,size in enumerate((122,153,174)):
+            for stage,size in enumerate((122,174)):
                 anchors = self.anchors(stage,outfit)
                 for origin in (walk_position(0),walk_position(7)):
                     for i in range(640,900):

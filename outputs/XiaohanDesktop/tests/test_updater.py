@@ -10,8 +10,8 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-import updater
-from model import PetState
+from features import updater
+from core.state import PetState
 from version import VERSION
 
 
@@ -159,7 +159,7 @@ class ApplyUpdateTests(unittest.TestCase):
             if Path(source).name == '使用说明.txt':
                 raise PermissionError('blocked by scanner')
             return real_copy(source, target, *args, **kwargs)
-        with patch('updater.shutil.copy2', side_effect=fail_on_notes):
+        with patch('features.updater.shutil.copy2', side_effect=fail_on_notes):
             with self.assertRaises(updater.UpdateError) as caught:
                 updater.apply_update(self.staged, self.install)
         self.assertIn('已恢复原来的版本', str(caught.exception))

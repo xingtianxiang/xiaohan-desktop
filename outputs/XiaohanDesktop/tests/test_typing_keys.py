@@ -5,10 +5,10 @@ from pathlib import Path
 
 from PIL import Image, ImageFilter
 
-from animation import AGES, frame_names
-from keyboard_activity import KEY_MEMORY, KeyboardActivity
-from model import OUTFITS, PetState
-from typing_keys import KEYCAP_SECONDS, ROWS, key_point, key_slot, keycap_motion, vk_label
+from core.graph import GRAPHS, AGES
+from features.typing.keyboard_activity import KEY_MEMORY, KeyboardActivity
+from core.state import OUTFITS, PetState
+from features.typing.typing_keys import KEYCAP_SECONDS, ROWS, key_point, key_slot, keycap_motion, vk_label
 
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
 BOARDS = json.loads((ASSETS / 'typing-keyboards.json').read_text(encoding='utf-8'))
@@ -49,7 +49,7 @@ class KeyboardTests(unittest.TestCase):
             for stage, age in enumerate(AGES):
                 board = BOARDS[f'{outfit}_{age}']
                 points = [key_point(board, row, col) for row in range(3) for col in range(10)] + [key_point(board, 3, 0)]
-                for name in frame_names(outfit, stage, 'type'):
+                for name in GRAPHS.frames(outfit, stage, 'type'):
                     with self.subTest(name=name), Image.open(ASSETS / f'{name}.png') as source:
                         alpha = source.convert('RGBA').getchannel('A').filter(ImageFilter.MaxFilter(7))
                         missing = [p for p in points if alpha.getpixel((round(p[0]), round(p[1]))) < 200]

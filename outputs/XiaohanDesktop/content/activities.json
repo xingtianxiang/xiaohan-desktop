@@ -1,0 +1,17 @@
+{
+  "feed": {"label": "免费狗粮", "duration": 5, "cooldown": 30, "pose": "eat", "effects": {"food": 20, "bond": -2}},
+  "snack": {"label": "吃零食", "duration": 3, "cooldown": 0, "pose": "idle", "effects": {}},
+  "water": {"label": "添水喝水", "duration": 4, "cooldown": 20, "pose": "drink", "effects": {"water": 30, "bond": 0.5}},
+  "toilet": {"label": "上厕所", "duration": 8, "cooldown": 0, "pose": "walk", "effects": {"mood": 2}},
+  "pet": {"label": "摸摸头", "duration": 3, "cooldown": 15, "pose": "idle", "effects": {"mood": 8, "bond": 1}},
+  "toy": {"label": "拔玩具", "duration": 7, "cooldown": 30, "pose": "play", "effects": {"energy": -5, "mood": 12, "bond": 2, "water": -3}},
+  "catch": {"label": "接零食", "duration": 0, "cooldown": 30, "pose": "play", "effects": {"energy": -4, "mood": 10, "bond": 2, "food": 2, "water": -2}},
+  "shell": {"label": "猜球在哪", "duration": 0, "cooldown": 30, "pose": "play", "effects": {"energy": -2, "mood": 8, "bond": 2}},
+  "hurdle": {"label": "跨栏敏捷赛", "duration": 0, "cooldown": 30, "pose": "play", "effects": {"energy": -6, "mood": 12, "bond": 2, "water": -4}},
+  "memory": {"label": "爪印记忆", "duration": 0, "cooldown": 30, "pose": "play", "effects": {"energy": -2, "mood": 8, "bond": 2}},
+  "ball": {"label": "扔球接回", "duration": 10, "cooldown": 0, "pose": "play", "effects": {"energy": -6, "mood": 12, "bond": 2, "water": -4}},
+  "walk": {"label": "一起散步", "duration": 15, "cooldown": 60, "pose": "idle", "effects": {"energy": -8, "mood": 15, "bond": 3, "water": -5, "food": -4}},
+  "sleep": {"label": "睡一小觉", "duration": 20, "cooldown": 10, "pose": "sleep", "effects": {"energy": 25, "mood": 3}},
+  "tap": {"label": "轻拍一下", "duration": 3, "cooldown": 30, "pose": "shy", "effects": {"mood": -6, "bond": -2}},
+  "dance": {"label": "跳支舞", "duration": 14, "cooldown": 0, "pose": "idle", "effects": {}}
+}

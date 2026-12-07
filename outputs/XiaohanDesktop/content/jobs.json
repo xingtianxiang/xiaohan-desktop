@@ -1,0 +1,6 @@
+{
+  "typist": {"label": "打字员", "graph": "type", "unlock_stage": 0, "minutes": 30, "per_minute": {"coins": 2}, "finish_bonus": 0.2, "finish_extra": {}, "hourly_cost": {"food": 6, "water": 8, "energy": 10, "mood": 4}, "count_idle": false},
+  "paperboy": {"label": "送报纸", "graph": "walk", "unlock_stage": 0, "minutes": 20, "per_minute": {"coins": 3}, "finish_bonus": 0.2, "finish_extra": {}, "hourly_cost": {"food": 8, "water": 12, "energy": 15, "mood": 3}, "count_idle": false},
+  "model": {"label": "宠物模特", "graph": "idle", "unlock_stage": 1, "minutes": 45, "per_minute": {"coins": 4}, "finish_bonus": 0.25, "finish_extra": {}, "hourly_cost": {"food": 5, "water": 6, "energy": 8, "mood": 6}, "count_idle": false},
+  "handshake": {"label": "握手训练", "graph": "play", "unlock_stage": 0, "minutes": 15, "per_minute": {"bond": 0.2}, "finish_bonus": 0, "finish_extra": {"bond": 2}, "hourly_cost": {"food": 4, "water": 6, "energy": 8}, "count_idle": false}
+}

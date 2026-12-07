@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from minigames import CatchGame, Falling, Hurdle, HurdleGame, MemoryGame, ShellGame
+from features.minigames.minigames import CatchGame, Falling, Hurdle, HurdleGame, MemoryGame, ShellGame
 
 DT = 1 / 120
 
@@ -29,7 +29,7 @@ class CatchTests(unittest.TestCase):
         self.assertGreater(CatchGame.spawn_gap(0), CatchGame.spawn_gap(30))
         self.assertEqual(CatchGame.spawn_gap(500), .34)
         self.assertLess(CatchGame.bad_chance(0), CatchGame.bad_chance(30))
-        self.assertEqual(CatchGame.bad_chance(500), .45)
+        self.assertEqual(CatchGame.bad_chance(500), .30)
 
     def test_she_runs_after_the_cursor_at_a_limited_speed(self):
         game = self.game()
@@ -81,7 +81,7 @@ class ShellTests(unittest.TestCase):
         self.assertEqual((ShellGame.cup_count(4), ShellGame.cup_count(5)), (3, 4))
         self.assertLess(ShellGame.swap_count(1), ShellGame.swap_count(5))
         self.assertGreater(ShellGame.swap_seconds(1), ShellGame.swap_seconds(5))
-        self.assertEqual(ShellGame.swap_seconds(40), .17)
+        self.assertEqual(ShellGame.swap_seconds(40), ShellGame.FASTEST)
 
     def test_the_ball_stays_under_its_cup_through_the_shuffle(self):
         game = ShellGame(random.Random(3))
@@ -103,17 +103,18 @@ class ShellTests(unittest.TestCase):
         game.press(*self.ball_point(game))
         self.assertIsNone(game.picked)
 
-    def test_a_wrong_cup_ends_the_game_after_showing_the_ball(self):
+    def test_a_wrong_cup_shows_the_ball_and_costs_a_chance(self):
         game = ShellGame(random.Random(7))
         game.press()
         self.finish_shuffle(game)
         wrong = next(c for c in range(game.cups) if c != game.ball)
         game.press(game.cup_position(wrong)[0], ShellGame.BASE - 20)
-        self.assertEqual((game.stage, game.score), ('missed', 0))
+        self.assertEqual((game.stage, game.score, game.lives), ('missed', 0, ShellGame.LIVES - 1))
         run(game, .4)
         self.assertGreater(game.cup_position(game.ball)[1], 40)
         run(game, ShellGame.REVEAL)
-        self.assertTrue(game.over)
+        self.assertFalse(game.over)
+        self.assertEqual(game.round, 2)
 
 
 class HurdleTests(unittest.TestCase):

@@ -30,6 +30,7 @@ def main():
     for key in ('PYTHONHOME','PYTHONPATH','TCL_LIBRARY','TK_LIBRARY'):env.pop(key,None)
     env['PATH']=str(Path(os.environ['SystemRoot'])/'System32')
     modules=[]
+    env['XIAOHAN_STORY_DIR']=str(OUT/'story-profile')
     for run in ('first','reopen'):
         evidence=OUT/run
         process=subprocess.Popen([str(exe),'--verify-package',str(evidence)],cwd=OUT,env=env)
@@ -73,7 +74,7 @@ def main():
     checks=json.loads((OUT/'first/result.json').read_text(encoding='utf-8'))['checks']
     summary={'zip_crc':True,'no_personal_save':True,'fresh_start':True,'reopen_preserves_save':True,
              'unicode_space_extraction_path':True,'independent_of_working_directory':True,
-             'system_only_path':True,'bundled_runtime_modules':runtime,'loaded_modules':modules,
+             'system_only_path':True,'bundled_runtime_modules':[Path(p).relative_to(exe.parent).as_posix() for p in runtime],
              'checks_per_launch':len(checks),'launches':2,'other_computers_tested':False}
     (ROOT/'outputs/XiaohanDesktop/verification-portable.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps({k:v for k,v in summary.items() if k not in ('loaded_modules','bundled_runtime_modules')},ensure_ascii=False))

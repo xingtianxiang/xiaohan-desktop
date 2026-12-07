@@ -1,0 +1,19 @@
+{
+  "starter": {
+    "coins": 50
+  },
+  "game_coins": {
+    "points_per_coin": {
+      "catch": 10,
+      "shell": 1,
+      "hurdle": 40,
+      "memory": 1
+    },
+    "max": 5
+  },
+  "jobs": {
+    "low_need_factor": 0.75,
+    "happy_factor": 1.1,
+    "happy_mood": 80
+  }
+}

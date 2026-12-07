@@ -5,8 +5,8 @@ import stat
 import tempfile
 import threading
 import unittest
-from model import (ACTIONS, ENERGY_HOURLY, MINI_GAMES, PetState, STAGES, TOILET_REMIND_SECONDS, TOILET_URGENT_SECONDS,
-                   TOILET_FULL_SECONDS)
+from core.rules import ACTIONS, MINI_GAMES
+from core.state import (BIG, ENERGY_HOURLY, PetState, SAVE_VERSION, STAGES, TOILET_REMIND_SECONDS, TOILET_URGENT_SECONDS, TOILET_FULL_SECONDS)
 
 
 @unittest.skipUnless(os.name=='nt','Windows replace semantics')
@@ -146,7 +146,8 @@ class CareTests(unittest.TestCase):
         self.assertEqual(state.check('feed',100),'')
         self.assertEqual(state.values,before)
         self.assertEqual(state.finish('feed',100),'')
-        self.assertEqual(state.values['food'],90)
+        self.assertEqual(state.values['food'],before['food']+ACTIONS['feed']['effects']['food'])
+        self.assertEqual(state.values['bond'],before['bond']+ACTIONS['feed']['effects']['bond'])
         self.assertTrue(state.finish('feed',101))
         self.assertEqual(state.completed,1)
 
@@ -160,40 +161,55 @@ class CareTests(unittest.TestCase):
         self.assertEqual(state.values['energy'],30)
 
     def test_growth_requires_both_conditions_and_never_reverses(self):
-        state=PetState();state.companion_seconds=STAGES[2][0]
+        state=PetState();state.companion_seconds=STAGES[BIG][0]
         state.promote();self.assertEqual(state.unlocked_stage,0)
-        state.values['bond']=21;state.promote();self.assertEqual(state.unlocked_stage,1)
-        state.values['bond']=55;state.promote();self.assertEqual(state.unlocked_stage,2)
-        state.values['bond']=0;state.promote();self.assertEqual(state.unlocked_stage,2)
+        state.values['bond']=STAGES[BIG][1]+1;state.promote();self.assertEqual(state.unlocked_stage,BIG)
+        state.values['bond']=0;state.promote();self.assertEqual(state.unlocked_stage,BIG)
         self.assertEqual(state.stage,0)
 
     def test_growth_time_boundaries_and_manual_choice(self):
         state=PetState();state.values['bond']=100
-        for stage,hours in ((1,20),(2,40)):
-            state.companion_seconds=hours*3600-1;state.promote()
-            self.assertEqual(state.unlocked_stage,stage-1)
-            self.assertTrue(state.select_stage(stage))
-            state.tick(1,True)
-            self.assertEqual(state.unlocked_stage,stage)
-            self.assertEqual(state.select_stage(stage),'')
-            self.assertEqual(state.stage,stage)
+        state.companion_seconds=20*3600-1;state.promote()
+        self.assertEqual(state.unlocked_stage,0)
+        self.assertTrue(state.select_stage(BIG))
+        state.tick(1,True)
+        self.assertEqual(state.unlocked_stage,BIG)
+        self.assertEqual(state.select_stage(BIG),'')
+        self.assertEqual(state.stage,BIG)
         state.select_stage(0);state.tick(1,True)
         self.assertEqual(state.stage,0)
-        self.assertEqual(state.unlocked_stage,2)
-        for invalid in (-1,3,True,1.5):self.assertTrue(state.select_stage(invalid))
+        self.assertEqual(state.unlocked_stage,BIG)
+        for invalid in (-1,len(STAGES),True,1.5):self.assertTrue(state.select_stage(invalid))
 
     def test_old_growth_preserved_and_selected_size_persists(self):
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'pet.json';state=PetState();state.save(path)
-            data=json.loads(path.read_text(encoding='utf-8'));del data['unlocked_stage'];data['stage']=2
+            data=json.loads(path.read_text(encoding='utf-8'));del data['unlocked_stage'];data['stage']=BIG
             path.write_text(json.dumps(data),encoding='utf-8')
             old=PetState.load(path)
-            self.assertEqual((old.stage,old.unlocked_stage),(2,2))
+            self.assertEqual((old.stage,old.unlocked_stage),(BIG,BIG))
             old.select_stage(0);old.save(path);restored=PetState.load(path)
-            self.assertEqual((restored.stage,restored.unlocked_stage),(0,2))
-            data=json.loads(path.read_text(encoding='utf-8'));data['stage']=2;data['unlocked_stage']=1
-            path.write_text(json.dumps(data),encoding='utf-8')
-            with self.assertRaises(ValueError):PetState.load(path)
+            self.assertEqual((restored.stage,restored.unlocked_stage),(0,BIG))
+            for stage,unlocked in ((BIG,0),(0,len(STAGES))):
+                data=json.loads(path.read_text(encoding='utf-8'));data['stage']=stage;data['unlocked_stage']=unlocked
+                path.write_text(json.dumps(data),encoding='utf-8')
+                with self.assertRaises(ValueError):PetState.load(path)
+
+    def test_three_stage_saves_keep_the_growth_they_earned(self):
+        """Before version 4 she grew puppy, teen, adult; teen and adult both become the big form."""
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'pet.json';PetState().save(path)
+            data=json.loads(path.read_text(encoding='utf-8'));data['version']=3
+            for (stage,unlocked),expected in {(0,0):(0,0),(0,1):(0,BIG),(1,1):(BIG,BIG),(0,2):(0,BIG),(1,2):(BIG,BIG),(2,2):(BIG,BIG)}.items():
+                with self.subTest(stage=stage,unlocked=unlocked):
+                    data['stage'],data['unlocked_stage']=stage,unlocked
+                    path.write_text(json.dumps(data),encoding='utf-8')
+                    old=PetState.load(path)
+                    self.assertEqual((old.stage,old.unlocked_stage),expected)
+                    old.save(path)
+                    self.assertEqual(json.loads(path.read_text(encoding='utf-8'))['version'],SAVE_VERSION)
+                    again=PetState.load(path)
+                    self.assertEqual((again.stage,again.unlocked_stage),expected)
 
     def test_idle_and_resume_do_not_award_offline_time(self):
         state=PetState();state.tick(10,False)

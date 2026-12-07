@@ -4,14 +4,14 @@ import unittest
 
 from PIL import Image, ImageChops
 
-from mouse_play import (ALERT_EARS, ATTENTION_RADIUS, CIRCLE_MAX_PX, CIRCLE_WINDOW, FACE_SETTLE, HAND_EARS, HEAD_RUB_PX, HEADS, PET_EASE_IN,
-                        PET_RELEASE, RUB_WINDOW, STROKE_MIN_PX, STROKE_WINDOW, TURN_GAP, TURN_SECONDS, Facing,
-                        CircleGesture, HeadRig, PetDetector, Petting, body_centre, body_middle, head_point,
-                        heart_positions, hop, pose_frame)
+from features.mouse_play import (ALERT_EARS, ATTENTION_RADIUS, CIRCLE_MAX_PX, CIRCLE_WINDOW, FACE_SETTLE, HAND_EARS, HEAD_RUB_PX, HEADS, PET_EASE_IN, PET_RELEASE, RUB_WINDOW, STROKE_MIN_PX, STROKE_WINDOW, TURN_GAP, TURN_SECONDS, Facing, CircleGesture, StarTrail, HeadRig, PetDetector, Petting, body_centre, body_middle, head_point, heart_positions, hop, pose_frame)
+
+from core.graph import AGES  # noqa: E402
+from core.state import BIG  # noqa: E402
 
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
 CANVAS = (0., 0., 1.)  # Painting drawn at its own size from the screen origin.
-ADULT = 2
+ADULT = BIG
 
 
 def feed(detector, points, zone, start=0., step=.1):
@@ -61,6 +61,27 @@ class PetDetectorTests(unittest.TestCase):
         self.assertFalse(any(feed(detector, [(100, 150), (140, 150)], 'body', start=.6)))
 
 
+class StarTrailTests(unittest.TestCase):
+    def test_spacing_is_independent_of_input_frequency(self):
+        for xs in ((0, 37), (0, 3, 12, 29, 37)):
+            trail = StarTrail()
+            for i, x in enumerate(xs):
+                trail.follow((x, 50), i*.04)
+            self.assertEqual([(x,y) for x,y,_ in trail.points], [(10,50),(20,50),(30,50)])
+
+    def test_pause_fades_and_reentry_starts_a_new_stroke(self):
+        trail = StarTrail()
+        trail.follow((0,0), 0.)
+        trail.follow((24,0), .1)
+        trail.follow((24,0), .1+trail.FADE)
+        self.assertFalse(trail.points)
+        trail.follow(None, 1.)
+        trail.follow((200,0), 1.1)
+        self.assertFalse(trail.points)
+        trail.follow((213,0), 1.2)
+        self.assertEqual(trail.points, [(210,0,1.2)])
+
+
 class CircleGestureTests(unittest.TestCase):
     MIDDLE = (500, 400)
 
@@ -96,7 +117,7 @@ class CircleGestureTests(unittest.TestCase):
 
     def test_body_middle_sits_inside_her_body(self):
         canvas = (100, 50, 1.)
-        for stage in range(3):
+        for stage in range(len(AGES)):
             x, y = body_middle(stage, canvas, True)
             x0, y0, x1, y1 = HEADS[stage]['body']
             self.assertTrue(100 + x0 < x < 100 + x1 and 50 + y0 < y < 50 + y1)
@@ -204,7 +225,7 @@ class FacingTests(unittest.TestCase):
 
 class RigTests(unittest.TestCase):
     def setUp(self):
-        self.images = [Image.open(ASSETS / f'blue_{age}.png').convert('RGBA') for age in ('puppy', 'teen', 'adult')]
+        self.images = [Image.open(ASSETS / f'blue_{age}.png').convert('RGBA') for age in AGES]
 
     def poses(self):
         return (dict(head=(-6, -6)), dict(head=(3, 5)), dict(ears=1), dict(ears=-.3), dict(tail=9),
