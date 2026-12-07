@@ -8,8 +8,8 @@
   "system_only_path": true,
   "bundled_runtime_modules": [
     "_internal/python311.dll",
-    "_internal/tk86t.dll",
-    "_internal/tcl86t.dll"
+    "_internal/tcl86t.dll",
+    "_internal/tk86t.dll"
   ],
   "checks_per_launch": 49,
   "launches": 2,
